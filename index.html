@@ -305,6 +305,29 @@ body.ord-dragging #order-filter-chips .chip.drop{background:var(--car);border-st
 .img-thumb-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.75);color:#fff;border:none;cursor:pointer;border-radius:5px;padding:2px 6px;font-size:.65rem;font-weight:700;transition:var(--trans);opacity:0}
 .img-thumb:hover .img-thumb-del{opacity:1}
 .img-thumb-del:hover{background:var(--red)}
+.img-thumb{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.img-thumb.dragging{opacity:.3}
+.img-thumb.drop-t{border-color:var(--car);box-shadow:0 0 0 2px var(--car)}
+.img-ghost{position:fixed;z-index:3000;width:84px;height:84px;border-radius:10px;border:2px solid var(--car);background:#fff center/cover no-repeat;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.55);transform:translate(-50%,-55%) rotate(-4deg)}
+body.img-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
+.btn-wa{background:#25D366;color:#06371b;font-weight:700}
+.btn-wa:hover{filter:brightness(.94)}
+.snack{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);background:var(--s3);border:1.5px solid var(--car);color:var(--txt);border-radius:14px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;z-index:2500;opacity:0;pointer-events:none;transition:.25s;max-width:94vw;font-size:.84rem;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+.snack.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.snack .x{background:none;border:none;color:var(--txt3);cursor:pointer;font-size:1.05rem;padding:2px 6px}
+.bulk-bar{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);z-index:2400;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:var(--s3);border:1.5px solid var(--car);border-radius:14px;padding:10px 14px;box-shadow:0 12px 34px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.25s;max-width:94vw}
+.bulk-bar.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.bulk-bar b{color:var(--car-l);font-size:.86rem}
+.tbl .ck{width:38px;text-align:center;padding-right:0}
+.tbl input[type=checkbox]{accent-color:var(--car);width:16px;height:16px;cursor:pointer}
+.tbl tr.sel td{background:rgba(200,129,58,.09)}
+.tag-off{display:inline-block;margin-left:6px;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:20px;background:var(--s3);color:var(--txt3);vertical-align:middle}
+.bk-row{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;padding:5px 0;border-bottom:1px solid var(--brd);color:var(--txt2)}
+.bk-row span:last-child{color:var(--car-l);font-weight:700;white-space:nowrap}
+.img-thumb.broken{border-color:var(--red)}
+.img-thumb.broken .img-thumb-del{opacity:1;background:var(--red)}
+.img-thumb-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--red);font-size:.66rem;font-weight:700;text-align:center;padding:6px}
+.img-thumb-err i{font-size:1.1rem}
 .img-thumb-main{position:absolute;bottom:3px;left:3px;background:rgba(200,129,58,.9);color:#fff;font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:4px}
 .img-add-btn{aspect-ratio:1;border-radius:8px;border:2px dashed var(--brd2);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--txt4);transition:var(--trans)}
 .img-add-btn:hover{border-color:var(--car);color:var(--car-l)}
@@ -547,7 +570,7 @@ body.ord-dragging #order-filter-chips .chip.drop{background:var(--car);border-st
       <button class="nav-item" onclick="go('fornadas',this)"><span class="nav-ico"><i class="fa-solid fa-fire"></i></span> Promoção</button>
       <button class="nav-item" onclick="go('reviews',this)"><span class="nav-ico"><i class="fa-solid fa-star"></i></span> Avaliações</button>
       <button class="nav-item" onclick="go('settings',this)"><span class="nav-ico"><i class="fa-solid fa-gear"></i></span> Configurações</button>
-      <button class="nav-item" onclick="window.open('https://gtmconveniencia.github.io/GTMCONVENIENCIA/','_blank')"><span class="nav-ico"><i class="fa-solid fa-globe"></i></span> Ver Loja</button>
+      <button class="nav-item" onclick="window.open('https://dcrmacedo.github.io/teste/','_blank')"><span class="nav-ico"><i class="fa-solid fa-globe"></i></span> Ver Loja</button>
       <button class="nav-item nav-logout" onclick="logout()"><span class="nav-ico"><i class="fa-solid fa-right-from-bracket"></i></span> Sair da conta</button>
     </nav>
     <div class="sb-foot">
@@ -670,7 +693,7 @@ body.ord-dragging #order-filter-chips .chip.drop{background:var(--car);border-st
           </div>
           <div style="overflow-x:auto">
             <table class="tbl">
-              <thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th class="ck"><input type="checkbox" id="prod-all" onchange="toggleSelAll(this.checked)" title="Selecionar todos os que aparecem"></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead>
               <tbody id="prod-tbody"></tbody>
             </table>
           </div>
@@ -913,7 +936,7 @@ body.ord-dragging #order-filter-chips .chip.drop{background:var(--car);border-st
         <div class="img-pane on" id="img-pane-url">
           <input type="url" id="pf-img-url-input" placeholder="https://exemplo.com/foto.jpg" style="background:var(--s2);border:1.5px solid var(--brd);border-radius:var(--rad);padding:10px 13px;color:var(--txt);font-size:.88rem;transition:var(--trans);width:100%">
           <button class="btn btn-ghost btn-sm" onclick="addImageFromUrl()" style="align-self:flex-start"><i class="fa-solid fa-plus"></i> Adicionar URL</button>
-          <div class="fg-hint">Cole o link e clique em Adicionar. Primeira imagem = capa principal.</div>
+          <div class="fg-hint">Cole o link e clique em Adicionar. Primeira imagem = capa principal. Segure e arraste para mudar a ordem.</div>
         </div>
         <div class="img-pane" id="img-pane-upload">
           <div class="img-drop" id="img-drop" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleImgDrop(event)">
@@ -989,6 +1012,34 @@ body.ord-dragging #order-filter-chips .chip.drop{background:var(--car);border-st
     <div class="panel-foot">
       <button class="btn btn-ghost" onclick="closeOv('cat')">Cancelar</button>
       <button class="btn btn-primary" onclick="saveCat()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIÇÃO EM MASSA -->
+<div class="ov" id="ov-bulk" onclick="closeOv('bulk',event)">
+  <div class="panel" style="max-width:460px">
+    <div class="panel-hdr"><h3 id="bulk-title"><i class="fa-solid fa-pen-to-square"></i> Editar produtos</h3><button class="btn btn-ghost btn-sm" onclick="closeOv('bulk')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="panel-body">
+      <div class="fg"><label>O que alterar</label>
+        <select id="bulk-act" onchange="bulkFieldChange()">
+          <option value="preco_pct">Preço: aumentar / diminuir em %</option>
+          <option value="preco_add">Preço: somar / subtrair R$</option>
+          <option value="preco_set">Preço: definir um valor</option>
+          <option value="est_add">Estoque: somar / subtrair unidades</option>
+          <option value="est_set">Estoque: definir quantidade</option>
+          <option value="ativar">Ativar (aparece na loja)</option>
+          <option value="desativar">Desativar (some da loja)</option>
+          <option value="categoria">Mover para outra categoria</option>
+        </select>
+      </div>
+      <div class="fg" id="bulk-val-wrap"><label id="bulk-val-lbl">Valor</label><input type="number" id="bulk-val" step="0.01" oninput="renderBulkPreview()" placeholder="Ex: 10"><div class="fg-hint" id="bulk-hint"></div></div>
+      <div class="fg" id="bulk-cat-wrap" style="display:none"><label>Categoria</label><select id="bulk-cat" onchange="renderBulkPreview()"></select></div>
+      <div class="fg"><label>Prévia</label><div id="bulk-prev"></div></div>
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-ghost" onclick="closeOv('bulk')">Cancelar</button>
+      <button class="btn btn-primary" id="bulk-ok" onclick="applyBulk()"><i class="fa-solid fa-check"></i> Aplicar</button>
     </div>
   </div>
 </div>
@@ -1101,6 +1152,14 @@ body.ord-dragging #order-filter-chips .chip.drop{background:var(--car);border-st
 
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
+<div class="snack" id="snack"><span id="snack-t"></span><button class="btn btn-wa btn-sm" id="snack-b"><i class="fa-brands fa-whatsapp"></i> Avisar cliente</button><button class="x" onclick="hideSnack()" aria-label="Fechar">✕</button></div>
+<div class="bulk-bar" id="bulk-bar">
+  <b id="bulk-n">0 selecionados</b>
+  <button class="btn btn-primary btn-sm" onclick="openBulk()"><i class="fa-solid fa-pen-to-square"></i> Editar</button>
+  <button class="btn btn-ghost btn-sm" onclick="bulkQuick(true)"><i class="fa-solid fa-eye"></i> Ativar</button>
+  <button class="btn btn-ghost btn-sm" onclick="bulkQuick(false)"><i class="fa-solid fa-eye-slash"></i> Desativar</button>
+  <button class="btn btn-ghost btn-sm" onclick="clearProdSel()" title="Limpar seleção"><i class="fa-solid fa-xmark"></i></button>
+</div>
 
 <script>
 /* ══════════════════════════════════════════
@@ -1136,11 +1195,23 @@ function addImageFromUrl() {
   const url = input.value.trim();
   if(!url || !url.startsWith('http')) { toast('Cole uma URL válida.','err'); return; }
   if(prodImages.find(i=>i.url===url)) { toast('Imagem já adicionada.','err'); return; }
-  prodImages.push({url});
-  input.value = '';
-  renderImgGrid();
-  syncImgField();
-  toast('Imagem adicionada!','ok');
+  // testa se a URL realmente carrega como imagem antes de adicionar
+  toast('Testando a imagem...','info');
+  const t = new Image();
+  let done = false;
+  const finish = ok => {
+    if(done) return; done = true; clearTimeout(timer);
+    if(!ok && !confirm('Essa URL não carregou como imagem (o site pode bloquear o uso em outras páginas, ou o link não é direto da foto).\n\nNa loja ela pode aparecer quebrada. Adicionar mesmo assim?\n\nDica: abra o link numa nova aba; se não mostrar só a foto, use o botão Upload.')) return;
+    prodImages.push({url});
+    input.value = '';
+    renderImgGrid();
+    syncImgField();
+    toast(ok ? 'Imagem adicionada!' : 'Imagem adicionada (não carregou no teste)', ok ? 'ok' : 'err');
+  };
+  const timer = setTimeout(()=>finish(false), 8000);
+  t.onload  = ()=>finish(true);
+  t.onerror = ()=>finish(false);
+  t.src = url;
 }
 
 /* ═══ DRAG & DROP ═══ */
@@ -1151,6 +1222,26 @@ function handleImgDrop(e) {
 }
 
 /* ═══ UPLOAD MÚLTIPLO ═══ */
+/* ═══ CONVERTER PARA WEBP (menor, carrega mais rápido na loja) ═══ */
+// Retorna {blob, ext, type}. Se não der para converter, ou não compensar, devolve o arquivo original.
+async function toWebp(file, maxDim=1200, quality=0.85){
+  const orig = {blob:file, ext:(file.name.split('.').pop()||'jpg').toLowerCase(), type:file.type};
+  if(/gif|svg/.test(file.type)) return orig;           // mantém animação / vetor
+  try{
+    const u = URL.createObjectURL(file);
+    const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=u; });
+    URL.revokeObjectURL(u);
+    const sc = Math.min(1, maxDim/Math.max(img.width,img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);   // PNG com fundo transparente continua transparente
+    const blob = await new Promise(r=>c.toBlob(r,'image/webp',quality));
+    if(!blob || blob.type!=='image/webp') return orig;        // navegador sem suporte a WebP
+    if(file.type==='image/webp' && blob.size>=file.size) return orig;
+    return {blob, ext:'webp', type:'image/webp'};
+  }catch(_){ return orig; }
+}
+
 async function handleImgFiles(files) {
   if(!files || !files.length) return;
   const arr = Array.from(files).filter(f => f.type.startsWith('image/'));
@@ -1165,14 +1256,16 @@ async function handleImgFiles(files) {
 
   let done = 0;
   for(const file of arr) {
-    if(file.size > 2*1024*1024) { toast(`${file.name} ultrapassa 2MB.`,'err'); continue; }
+    if(file.size > 15*1024*1024) { toast(`${file.name} é muito grande (máx. 15MB).`,'err'); continue; }
+    stat.textContent = `Otimizando ${file.name}…`;
+    const conv = await toWebp(file);
+    if(conv.blob.size > 2*1024*1024) { toast(`${file.name} continua acima de 2MB depois de otimizar.`,'err'); continue; }
     stat.textContent = `Enviando ${file.name}…`;
     bar.style.width  = Math.round((done/arr.length)*80)+'%';
 
-    const ext  = file.name.split('.').pop().toLowerCase();
-    const path = `prod_${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
-    const { data, error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, {
-      cacheControl:'3600', upsert:false, contentType:file.type
+    const path = `prod_${Date.now()}_${Math.random().toString(36).slice(2,6)}.${conv.ext}`;
+    const { data, error } = await sb.storage.from(STORAGE_BUCKET).upload(path, conv.blob, {
+      cacheControl:'31536000', upsert:false, contentType:conv.type
     });
 
     if(error) {
@@ -1203,13 +1296,73 @@ function renderImgGrid() {
   const grid = document.getElementById('img-grid');
   if(!prodImages.length){ grid.innerHTML=''; return; }
   grid.innerHTML = prodImages.map((img,i) => `
-    <div class="img-thumb" onclick="openLboxProd(${i})">
-      <img src="${img.url}" onerror="this.parentElement.style.display='none'">
+    <div class="img-thumb" data-i="${i}" onclick="openLboxProd(${i})" onpointerdown="imgDragStart(event,${i})">
+      <img src="${img.url}" draggable="false" onerror="markBrokenThumb(this)">
       ${i===0?'<span class="img-thumb-main">CAPA</span>':''}
       <button class="img-thumb-del" onclick="event.stopPropagation();removeImg(${i})"><i class="fa-solid fa-xmark"></i></button>
     </div>`).join('');
 }
 
+// Imagem que não carrega continua salva no produto: em vez de sumir, fica visível e marcada para você remover
+function markBrokenThumb(img){
+  const t=img.parentElement; if(!t||t.classList.contains('broken')) return;
+  t.classList.add('broken');
+  img.remove();
+  const w=document.createElement('div');
+  w.className='img-thumb-err';
+  w.innerHTML='<i class="fa-solid fa-triangle-exclamation"></i><span>Não carrega</span>';
+  t.insertBefore(w,t.firstChild);
+  toast('Uma imagem não carrega. Remova no X (ou troque o link).','err');
+}
+/* ═══ ARRASTAR PARA MUDAR A ORDEM DAS IMAGENS ═══ */
+let _idrag=null, _idragEnded=false;
+function imgDragStart(e,i){
+  if(e.button!==0 || e.target.closest('.img-thumb-del')) return;
+  _idrag={i,x:e.clientX,y:e.clientY,active:false,ghost:null,over:null};
+  document.addEventListener('pointermove',imgDragMove);
+  document.addEventListener('pointerup',imgDragUp);
+  document.addEventListener('pointercancel',imgDragUp);
+}
+function imgDragMove(e){
+  const d=_idrag; if(!d) return;
+  if(!d.active){
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6) return;
+    d.active=true;
+    const src=document.querySelector('.img-thumb[data-i="'+d.i+'"]');
+    src.classList.add('dragging');
+    const g=document.createElement('div');
+    g.className='img-ghost';
+    const im=src.querySelector('img');
+    if(im) g.style.backgroundImage='url("'+im.src+'")';
+    document.body.appendChild(g); d.ghost=g;
+    document.body.classList.add('img-dragging');
+  }
+  e.preventDefault();
+  d.ghost.style.left=e.clientX+'px'; d.ghost.style.top=e.clientY+'px';
+  const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.img-thumb');
+  const over=t?Number(t.dataset.i):null;
+  if(over!==d.over){
+    document.querySelectorAll('.img-thumb.drop-t').forEach(x=>x.classList.remove('drop-t'));
+    if(t && over!==d.i) t.classList.add('drop-t');
+    d.over=over;
+  }
+}
+function imgDragUp(){
+  document.removeEventListener('pointermove',imgDragMove);
+  document.removeEventListener('pointerup',imgDragUp);
+  document.removeEventListener('pointercancel',imgDragUp);
+  const d=_idrag; _idrag=null; if(!d) return;
+  d.ghost?.remove();
+  document.body.classList.remove('img-dragging');
+  document.querySelectorAll('.img-thumb.dragging,.img-thumb.drop-t').forEach(x=>x.classList.remove('dragging','drop-t'));
+  if(!d.active) return;
+  _idragEnded=true; setTimeout(()=>{_idragEnded=false;},60); // não abre o zoom ao soltar
+  if(d.over==null || d.over===d.i) return;
+  const [it]=prodImages.splice(d.i,1);
+  prodImages.splice(d.over,0,it);
+  renderImgGrid(); syncImgField();
+  toast(d.over===0?'Nova capa definida!':'Ordem das imagens alterada.','ok');
+}
 function removeImg(i) {
   prodImages.splice(i,1);
   renderImgGrid();
@@ -1223,6 +1376,7 @@ function syncImgField() {
 
 /* ═══ LIGHTBOX PROD (no formulário) ═══ */
 function openLboxProd(idx) {
+  if(_idragEnded) return;
   lboxImgs = prodImages.map(i=>i.url);
   lboxName = '';
   lboxIdx  = idx;
@@ -1619,7 +1773,7 @@ function renderKanban(){
           ${o.customer_phone?`<div><strong>WhatsApp:</strong> ${esc(fmtPhone(o.customer_phone))}</div>`:''}
           ${o.change_for?`<div><strong>Troco para:</strong> ${fp(o.change_for)}</div>`:''}
           ${o.notes?`<div><strong>Obs:</strong> ${esc(o.notes)}</div>`:''}
-          <div style="margin-top:4px"><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();confirmDeleteOrder(${o.id})"><i class="fa-solid fa-trash"></i> Excluir</button></div>
+          <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();printOrder(${o.id})"><i class="fa-solid fa-print"></i> Imprimir</button>${o.customer_phone?`<button class="btn btn-wa btn-xs" onclick="event.stopPropagation();notifyCustomer(${o.id})"><i class="fa-brands fa-whatsapp"></i> Avisar</button>`:''}<button class="btn btn-danger btn-xs" onclick="event.stopPropagation();confirmDeleteOrder(${o.id})"><i class="fa-solid fa-trash"></i> Excluir</button></div>
         </div>
         ${next?`<button class="kb-next" onclick="event.stopPropagation();updateOrderStatus(${o.id},'${next}')">${statusLabel(next)} →</button>`:''}
       </div>`;
@@ -1666,6 +1820,8 @@ function renderOrders(){
           <select class="status-select" onchange="updateOrderStatus(${o.id},this.value)">
             ${statusOpts.map(s=>`<option value="${s}" ${o.status===s?'selected':''}>${statusLabel(s)}</option>`).join('')}
           </select>
+          <button class="btn btn-ghost btn-xs" onclick="printOrder(${o.id})"><i class="fa-solid fa-print"></i> Imprimir</button>
+          ${o.customer_phone?`<button class="btn btn-wa btn-xs" onclick="notifyCustomer(${o.id})"><i class="fa-brands fa-whatsapp"></i> Avisar cliente</button>`:''}
           <button class="btn btn-danger btn-xs" onclick="confirmDeleteOrder(${o.id})"><i class="fa-solid fa-trash"></i> Excluir</button>
         </div>
       </div>
@@ -1762,6 +1918,108 @@ async function updateOrderStatus(id,status){
   orders=orders.map(o=>o.id===id?{...o,status}:o);
   renderOrders(); renderDashboard(); updateOrderBadge();
   toast('Status atualizado!','ok');
+  const oo=orders.find(o=>o.id===id);
+  if(oo && oo.customer_phone && status!=='novo') showNotifySnack(oo);
+}
+
+/* ═══ AVISAR CLIENTE NO WHATSAPP ═══ */
+function waPhone(p){ let d=String(p||'').replace(/\D/g,''); if(!d) return ''; if(d.length<=11) d='55'+d; return d; }
+function waMessage(o,status){
+  const loja=(settings&&settings.store_name)||'nossa loja';
+  const nome=String(o.customer_name||'').trim().split(/\s+/)[0]||'';
+  const code=orderCode(o), num=code?'#'+code:'#'+o.id;
+  const retirada=String(o.address||'').toUpperCase().includes('RETIRADA');
+  const oi=nome?`Olá, ${nome}! `:'Olá! ';
+  const m={
+    novo:`${oi}Recebemos seu pedido ${num} aqui na ${loja}. Já vamos confirmar! `,
+    confirmado:`${oi}Seu pedido ${num} foi confirmado ✅ Total: ${fp(o.total)}. Já já começamos a separar.`,
+    em_preparo:retirada?`${oi}Seu pedido ${num} está sendo separado. Avisamos quando estiver pronto para retirada! `:`${oi}Seu pedido ${num} está sendo preparado Em breve sai para entrega.`,
+    saiu_entrega:retirada?`${oi}Seu pedido ${num} está pronto para retirada no balcão da ${loja} `:`${oi}Seu pedido ${num} saiu para entrega,Chega já já! Fique de olho no telefone.`,
+    entregue:retirada?`${oi}Obrigado por retirar seu pedido ${num}!  Volte sempre à ${loja}.`:`${oi}Seu pedido ${num} foi entregue ✅ Obrigado pela preferência! Volte sempre à ${loja}.`,
+    cancelado:`${oi}Seu pedido ${num} foi cancelado. Se tiver alguma dúvida, é só responder esta mensagem.`
+  };
+  return m[status]||m.novo;
+}
+function notifyCustomer(id,status){
+  const o=orders.find(x=>x.id===id);
+  const ph=o?waPhone(o.customer_phone):'';
+  if(!ph){ toast('Este pedido não tem WhatsApp do cliente.','err'); return; }
+  window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(waMessage(o,status||o.status)),'_blank');
+}
+let _snackT=null;
+function showNotifySnack(o){
+  document.getElementById('snack-t').textContent='Pedido #'+o.id+' → '+statusLabel(o.status);
+  document.getElementById('snack-b').onclick=()=>{ notifyCustomer(o.id,o.status); hideSnack(); };
+  document.getElementById('snack').classList.add('show');
+  clearTimeout(_snackT); _snackT=setTimeout(hideSnack,12000);
+}
+function hideSnack(){ document.getElementById('snack').classList.remove('show'); }
+
+/* ═══ IMPRIMIR COMANDA (80 mm / A4) ═══ */
+function moneyBR(t){ const n=parseFloat(String(t||'').replace(/[^\d,]/g,'').replace(',','.')); return isNaN(n)?0:n; }
+function orderParts(o){
+  const notes=String(o.notes||'').split(' | ').map(x=>x.trim()).filter(Boolean);
+  const get=re=>{ const n=notes.find(x=>re.test(x)); return n?n.replace(re,'').trim():''; };
+  return {taxa:moneyBR(get(/^Taxa de entrega:\s*/i)), obs:get(/^Obs:\s*/i), cep:get(/^CEP:\s*/i), fechada:notes.some(x=>/loja fechada/i.test(x))};
+}
+function printOrder(id){
+  const o=orders.find(x=>x.id===id); if(!o) return;
+  const items=Array.isArray(o.items)?o.items:[];
+  const pt=orderParts(o), code=orderCode(o);
+  const retirada=String(o.address||'').toUpperCase().includes('RETIRADA');
+  const loja=(settings&&settings.store_name)||'';
+  const sub=items.reduce((a,i)=>a+(Number(i.subtotal)||((Number(i.price)||0)*(Number(i.qty)||0))),0);
+  const desc=Number(o.discount)||0;
+  const troco=o.change_for?Number(o.change_for)-Number(o.total):0;
+  const d=new Date(o.created_at);
+  const row=(a,b,cls='')=>`<tr class="${cls}"><td>${a}</td><td class="r">${b}</td></tr>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Pedido ${o.id}</title><style>
+@page{size:80mm auto;margin:3mm}
+*{box-sizing:border-box}
+body{font:12px/1.35 "Courier New",monospace;width:74mm;margin:0;color:#000}
+h1{font-size:15px;text-align:center;margin:0}
+.c{text-align:center}.b{font-weight:700}
+.tag{border:2px solid #000;text-align:center;font-weight:700;font-size:17px;padding:3px;margin:6px 0}
+hr{border:0;border-top:1px dashed #000;margin:6px 0}
+table{width:100%;border-collapse:collapse}
+td{vertical-align:top;padding:1px 0}
+td.r{text-align:right;white-space:nowrap;padding-left:6px}
+.tot td{font-size:15px;font-weight:700;padding-top:3px}
+.addr{font-size:14px;font-weight:700;margin:2px 0}
+.small{font-size:11px}
+</style></head><body>
+${loja?`<h1>${esc(loja)}</h1>`:''}
+<div class="c small">COMANDA DE PEDIDO</div>
+<div class="c b" style="font-size:14px">Pedido #${o.id}${code?' · #'+esc(code):''}</div>
+<div class="c small">${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+<div class="tag">${retirada?'RETIRADA NO BALCÃO':'ENTREGA'}</div>
+<div class="b">${esc(o.customer_name||'')}</div>
+${o.customer_phone?`<div>Tel: ${esc(fmtPhone(o.customer_phone))}</div>`:''}
+${retirada?'':`<div class="addr">${esc(o.address||'')}</div>${pt.cep?`<div>CEP: ${esc(pt.cep)}</div>`:''}`}
+<hr>
+<table>${items.map(i=>row(esc((i.qty||1)+'x '+(i.name||'')),fp(i.subtotal!=null?i.subtotal:(i.price*i.qty)))).join('')}</table>
+<hr>
+<table>
+${row('Itens',fp(sub))}
+${pt.taxa>0?row('Taxa de entrega',fp(pt.taxa)):''}
+${desc>0?row('Desconto'+(o.coupon_code?' ('+esc(o.coupon_code)+')':''),'-'+fp(desc)):''}
+${row('TOTAL',fp(o.total),'tot')}
+</table>
+<hr>
+<div><span class="b">Pagamento:</span> ${esc(o.payment_method||'')}</div>
+${o.change_for?`<div><span class="b">Troco para:</span> ${fp(o.change_for)}</div>${troco>0?`<div class="b" style="font-size:14px">LEVAR TROCO: ${fp(troco)}</div>`:''}`:''}
+${pt.obs?`<hr><div class="b">Obs:</div><div>${esc(pt.obs)}</div>`:''}
+${pt.fechada?'<div class="small" style="margin-top:4px">* Feito com a loja fechada</div>':''}
+<hr><div class="c small">Obrigado pela preferência!</div>
+</body></html>`;
+  const fr=document.createElement('iframe');
+  fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(fr);
+  fr.onload=()=>setTimeout(()=>{
+    try{ fr.contentWindow.focus(); fr.contentWindow.onafterprint=()=>fr.remove(); fr.contentWindow.print(); }catch(_){ toast('Não foi possível abrir a impressão.','err'); }
+    setTimeout(()=>fr.remove(),60000);
+  },150);
+  fr.srcdoc=html;
 }
 
 async function confirmDeleteOrder(id){
@@ -1797,7 +2055,7 @@ function renderProdTable(){
     return true;
   });
   const tbody=document.getElementById('prod-tbody'), empty=document.getElementById('prod-empty');
-  if(!list.length){tbody.innerHTML='';empty.style.display='';return;}
+  if(!list.length){tbody.innerHTML='';empty.style.display='';syncSelUI([]);return;}
   empty.style.display='none';
   tbody.innerHTML=list.map(p=>{
     const cat=categories.find(c=>c.id===p.category_id);
@@ -1808,15 +2066,140 @@ function renderProdTable(){
     const thumb=p.image_url
       ?`<div class="prod-ico" style="cursor:pointer;position:relative" onclick="event.stopPropagation();openProdLbox(${p.id})"><img src="${p.image_url}">${hasMore?`<span style="position:absolute;bottom:0;right:0;background:rgba(0,0,0,.7);color:#fff;font-size:.55rem;font-weight:700;padding:1px 4px;border-radius:3px">+${allImgs.length-1}</span>`:''}</div>`
       :`<div class="prod-ico"><i class="fa-solid fa-bread-slice"></i></div>`;
-    return `<tr>
-      <td><div class="prod-thumb">${thumb}<div><div class="prod-n">${p.name}</div><div class="prod-id">#${p.id}${hasMore?` · <span style="color:var(--car-l)">${allImgs.length} fotos</span>`:''}</div></div></div></td>
+    return `<tr class="${prodSel.has(p.id)?'sel':''}">
+      <td class="ck"><input type="checkbox" ${prodSel.has(p.id)?'checked':''} onchange="toggleProdSel(${p.id},this.checked)"></td>
+      <td><div class="prod-thumb">${thumb}<div><div class="prod-n">${p.name}${p.is_active===false?'<span class="tag-off">Inativo</span>':''}</div><div class="prod-id">#${p.id}${hasMore?` · <span style="color:var(--car-l)">${allImgs.length} fotos</span>`:''}</div></div></div></td>
       <td style="font-size:.8rem;color:var(--txt2)">${cat?cat.emoji+' '+cat.name:'—'}</td>
       <td style="font-weight:700;color:var(--car-l);font-size:.85rem">${p.old_price?`<span style="font-size:.7rem;color:var(--txt4);text-decoration:line-through;display:block">${fp(p.old_price)}</span>`:''}${fp(p.price)}</td>
       <td style="font-size:.83rem;color:var(--txt2)">${p.stock}</td>
       <td><span class="badge ${sc}">${sl}</span></td>
-      <td><div class="row-actions"><button class="btn btn-ghost btn-sm" onclick="openProdForm(${p.id})"><i class="fa-solid fa-pen-to-square"></i></button><button class="btn btn-danger btn-xs" onclick="confirmDelProd(${p.id})"><i class="fa-solid fa-trash"></i></button></div></td>
+      <td><div class="row-actions"><button class="btn btn-ghost btn-sm" onclick="openProdForm(${p.id})" title="Editar"><i class="fa-solid fa-pen-to-square"></i></button><button class="btn btn-ghost btn-sm" onclick="dupProd(${p.id})" title="Duplicar"><i class="fa-solid fa-copy"></i></button><button class="btn btn-danger btn-xs" onclick="confirmDelProd(${p.id})"><i class="fa-solid fa-trash"></i></button></div></td>
     </tr>`;
   }).join('');
+  syncSelUI(list);
+}
+
+/* ═══ SELEÇÃO / EDIÇÃO EM MASSA / DUPLICAR ═══ */
+const prodSel=new Set();
+let _visibleProdIds=[];
+function syncSelUI(list){
+  if(list) _visibleProdIds=list.map(p=>p.id);
+  // some da seleção o que foi excluído
+  [...prodSel].forEach(id=>{ if(!products.find(p=>p.id===id)) prodSel.delete(id); });
+  const all=document.getElementById('prod-all');
+  if(all){ const n=_visibleProdIds.filter(id=>prodSel.has(id)).length; all.checked=n>0&&n===_visibleProdIds.length; all.indeterminate=n>0&&n<_visibleProdIds.length; }
+  const bar=document.getElementById('bulk-bar');
+  if(bar){ bar.classList.toggle('show',prodSel.size>0); document.getElementById('bulk-n').textContent=prodSel.size+(prodSel.size===1?' selecionado':' selecionados'); }
+}
+function toggleProdSel(id,on){ if(on) prodSel.add(id); else prodSel.delete(id); renderProdTable(); }
+function toggleSelAll(on){ _visibleProdIds.forEach(id=>{ if(on) prodSel.add(id); else prodSel.delete(id); }); renderProdTable(); }
+function clearProdSel(){ prodSel.clear(); renderProdTable(); }
+
+function bulkVars(p){
+  if(Array.isArray(p.variations)) return p.variations;
+  if(typeof p.variations==='string'){ try{ const v=JSON.parse(p.variations); if(Array.isArray(v)) return v; }catch(_){} }
+  return [];
+}
+function bulkFieldChange(){
+  const a=document.getElementById('bulk-act').value;
+  const valWrap=document.getElementById('bulk-val-wrap'), catWrap=document.getElementById('bulk-cat-wrap');
+  const lbl=document.getElementById('bulk-val-lbl'), hint=document.getElementById('bulk-hint'), inp=document.getElementById('bulk-val');
+  const needVal=['preco_pct','preco_add','preco_set','est_add','est_set'].includes(a);
+  valWrap.style.display=needVal?'':'none';
+  catWrap.style.display=a==='categoria'?'':'none';
+  const cfg={
+    preco_pct:['Porcentagem (%)','Ex: 10 aumenta 10%. Use -5 para diminuir 5%.','10'],
+    preco_add:['Valor (R$)','Ex: 0,50 soma 50 centavos. Use -1 para subtrair R$ 1,00.','0.50'],
+    preco_set:['Novo preço (R$)','Todos os selecionados passam a ter esse preço.','7.99'],
+    est_add:['Unidades','Ex: 12 soma 12 (entrada de mercadoria). Use -3 para subtrair.','12'],
+    est_set:['Quantidade','Todos os selecionados passam a ter esse estoque.','10']
+  }[a];
+  if(cfg){ lbl.textContent=cfg[0]; hint.textContent=cfg[1]; inp.placeholder=cfg[2]; inp.step=(a.startsWith('est')?'1':'0.01'); }
+  if(a==='preco_pct'||a==='preco_add') hint.textContent+=' O preço final das variações (ex.: Pack) acompanha.';
+  renderBulkPreview();
+}
+function bulkCompute(p){
+  const a=document.getElementById('bulk-act').value;
+  const v=parseFloat(String(document.getElementById('bulk-val').value).replace(',','.'));
+  const r2=x=>Math.round(x*100)/100;
+  if(a==='ativar') return {is_active:true};
+  if(a==='desativar') return {is_active:false};
+  if(a==='categoria'){ const c=document.getElementById('bulk-cat').value; return c?{category_id:c}:null; }
+  if(isNaN(v)) return null;
+  if(a==='preco_set'){ return v>=0?{price:r2(v)}:null; }
+  if(a==='preco_pct'||a==='preco_add'){
+    const f=x=>Math.max(0,r2(a==='preco_pct'?x*(1+v/100):x+v));
+    const patch={price:f(Number(p.price)||0)};
+    const vars=bulkVars(p);
+    if(vars.some(x=>Number(x.price)>0)) patch.variations=vars.map(x=>Number(x.price)>0?{...x,price:f(Number(x.price))}:x);
+    return patch;
+  }
+  if(a==='est_set') return v>=0?{stock:Math.round(v)}:null;
+  if(a==='est_add') return {stock:Math.max(0,(Number(p.stock)||0)+Math.round(v))};
+  return null;
+}
+function bulkDescribe(p,patch){
+  if('price' in patch) return fp(p.price)+' → '+fp(patch.price);
+  if('stock' in patch) return (p.stock??0)+' → '+patch.stock+' un';
+  if('is_active' in patch) return patch.is_active?'ficará ativo':'ficará inativo';
+  if('category_id' in patch){ const c=categories.find(x=>String(x.id)===String(patch.category_id)); return '→ '+(c?c.name:''); }
+  return '';
+}
+function openBulk(){
+  if(!prodSel.size) return;
+  document.getElementById('bulk-title').innerHTML='<i class="fa-solid fa-pen-to-square"></i> Editar '+prodSel.size+(prodSel.size===1?' produto':' produtos');
+  document.getElementById('bulk-cat').innerHTML=categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('bulk-val').value='';
+  bulkFieldChange();
+  document.getElementById('ov-bulk').classList.add('open');
+}
+function renderBulkPreview(){
+  const box=document.getElementById('bulk-prev'), ok=document.getElementById('bulk-ok'); if(!box) return;
+  const sel=products.filter(p=>prodSel.has(p.id));
+  const rows=sel.map(p=>({p,patch:bulkCompute(p)}));
+  const valid=rows.filter(r=>r.patch);
+  ok.disabled=!valid.length;
+  if(!valid.length){ box.innerHTML='<div style="font-size:.78rem;color:var(--txt4)">Preencha o valor para ver a prévia.</div>'; return; }
+  box.innerHTML=valid.slice(0,6).map(r=>`<div class="bk-row"><span>${esc(r.p.name)}</span><span>${bulkDescribe(r.p,r.patch)}</span></div>`).join('')
+    +(valid.length>6?`<div style="font-size:.74rem;color:var(--txt4);margin-top:6px">+ ${valid.length-6} produtos</div>`:'');
+}
+async function runBulk(rows){
+  const now=new Date().toISOString();
+  let fail=0;
+  for(let i=0;i<rows.length;i+=10){
+    const res=await Promise.all(rows.slice(i,i+10).map(r=>sb.from('products').update({...r.patch,updated_at:now}).eq('id',r.p.id)));
+    res.forEach(x=>{ if(x.error) fail++; });
+  }
+  await loadProducts(); renderProdTable(); renderDashboard();
+  return fail;
+}
+async function applyBulk(){
+  const rows=products.filter(p=>prodSel.has(p.id)).map(p=>({p,patch:bulkCompute(p)})).filter(r=>r.patch);
+  if(!rows.length) return;
+  const btn=document.getElementById('bulk-ok'); btn.disabled=true;
+  const fail=await runBulk(rows);
+  btn.disabled=false; closeOv('bulk');
+  if(fail){ toast(fail+' produto(s) não foram atualizados.','err'); }
+  else{ toast(rows.length+(rows.length===1?' produto atualizado!':' produtos atualizados!'),'ok'); prodSel.clear(); renderProdTable(); }
+}
+async function bulkQuick(on){
+  const rows=products.filter(p=>prodSel.has(p.id)).map(p=>({p,patch:{is_active:on}}));
+  if(!rows.length) return;
+  const fail=await runBulk(rows);
+  if(fail) toast(fail+' produto(s) não foram atualizados.','err');
+  else{ toast(rows.length+(rows.length===1?' produto ':' produtos ')+(on?'ativado(s).':'desativado(s).'),'ok'); prodSel.clear(); renderProdTable(); }
+}
+// Duplicar: abre o formulário de "novo produto" já preenchido com os dados do original
+function dupProd(id){
+  const p=products.find(x=>x.id===id); if(!p) return;
+  openProdForm(id);
+  editProdId=null;                                   // salva como produto novo
+  document.getElementById('pf-title').textContent='Duplicar Produto';
+  const n=document.getElementById('pf-name'); n.value=(p.name+' (cópia)').trim();
+  document.getElementById('pf-order').value=products.length;
+  document.getElementById('pf-hl').value='';          // a cópia não herda "Mais pedido (fixar)" etc.
+  setTimeout(()=>{ n.focus(); n.select(); },60);
+  toast('Cópia pronta: ajuste nome, foto e preço e clique em Salvar.','info');
 }
 
 /* ═══ VARIAÇÕES ═══ */
@@ -2344,10 +2727,10 @@ async function uploadHeroImg(file){
   if(!/^image\//.test(file.type)){toast('Escolha uma imagem (JPG, PNG ou WebP).','err');return;}
   toast('Enviando foto…','info');
   let blob=file, ext=(file.name.split('.').pop()||'jpg').toLowerCase();
-  try{ blob=await resizeImg(file,1800,0.82); ext='jpg'; }
+  try{ const w=await toWebp(file,1800,0.82); blob=w.blob; ext=w.ext; }
   catch(e){ if(file.size>2*1024*1024){toast('Foto acima de 2MB.','err');return;} }
   const path=`hero_${Date.now()}.${ext}`;
-  const{error}=await sb.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:blob.type||'image/jpeg'});
+  const{error}=await sb.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:blob.type||file.type||'image/jpeg'});
   if(error){
     if(error.message&&(error.message.includes('400')||error.message.includes('Bucket'))) toast('Crie o bucket "'+STORAGE_BUCKET+'" no Supabase.','err');
     else toast('Erro: '+error.message,'err');
