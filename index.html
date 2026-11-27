@@ -321,6 +321,14 @@ body.img-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .tbl .ck{width:38px;text-align:center;padding-right:0}
 .tbl input[type=checkbox]{accent-color:var(--car);width:16px;height:16px;cursor:pointer}
 .tbl tr.sel td{background:rgba(200,129,58,.09)}
+.tbl .dh{width:30px;padding:0 0 0 6px}
+.drag-h{cursor:grab;color:var(--txt4);touch-action:none;display:inline-flex;align-items:center;padding:10px 6px;font-size:.9rem;user-select:none;-webkit-user-select:none}
+.drag-h:hover{color:var(--car-l)}
+.tbl tr.dragging td{opacity:.3}
+.tbl tr.drop-above td{box-shadow:inset 0 3px 0 var(--car)}
+.tbl tr.drop-below td{box-shadow:inset 0 -3px 0 var(--car)}
+.prod-ghost{position:fixed;z-index:3000;pointer-events:none;background:var(--s3);border:1.5px solid var(--car);border-radius:10px;padding:9px 14px;font-size:.82rem;font-weight:600;color:var(--txt);box-shadow:0 10px 28px rgba(0,0,0,.55);transform:translate(-18px,-55%) rotate(-1.5deg);max-width:78vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.prod-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .tag-off{display:inline-block;margin-left:6px;font-size:.62rem;font-weight:700;padding:1px 7px;border-radius:20px;background:var(--s3);color:var(--txt3);vertical-align:middle}
 .bk-row{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;padding:5px 0;border-bottom:1px solid var(--brd);color:var(--txt2)}
 .bk-row span:last-child{color:var(--car-l);font-weight:700;white-space:nowrap}
@@ -570,7 +578,7 @@ body.img-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
       <button class="nav-item" onclick="go('fornadas',this)"><span class="nav-ico"><i class="fa-solid fa-fire"></i></span> Promoção</button>
       <button class="nav-item" onclick="go('reviews',this)"><span class="nav-ico"><i class="fa-solid fa-star"></i></span> Avaliações</button>
       <button class="nav-item" onclick="go('settings',this)"><span class="nav-ico"><i class="fa-solid fa-gear"></i></span> Configurações</button>
-      <button class="nav-item" onclick="window.open('https://dcrmacedo.github.io/teste/','_blank')"><span class="nav-ico"><i class="fa-solid fa-globe"></i></span> Ver Loja</button>
+      <button class="nav-item" onclick="window.open('https://gtmconveniencia.github.io/GTMCONVENIENCIA/','_blank')"><span class="nav-ico"><i class="fa-solid fa-globe"></i></span> Ver Loja</button>
       <button class="nav-item nav-logout" onclick="logout()"><span class="nav-ico"><i class="fa-solid fa-right-from-bracket"></i></span> Sair da conta</button>
     </nav>
     <div class="sb-foot">
@@ -693,7 +701,7 @@ body.img-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
           </div>
           <div style="overflow-x:auto">
             <table class="tbl">
-              <thead><tr><th class="ck"><input type="checkbox" id="prod-all" onchange="toggleSelAll(this.checked)" title="Selecionar todos os que aparecem"></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead>
+              <thead><tr><th class="dh"></th><th class="ck"><input type="checkbox" id="prod-all" onchange="toggleSelAll(this.checked)" title="Selecionar todos os que aparecem"></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Status</th><th>Ações</th></tr></thead>
               <tbody id="prod-tbody"></tbody>
             </table>
           </div>
@@ -760,7 +768,25 @@ body.img-dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
               <div class="fg"><label>Pedidos para ganhar o prêmio</label>
                 <input type="number" id="lt-need" min="1" step="1" placeholder="10" oninput="ltPreview()">
               </div>
-              <div class="fg"><label>Prêmio</label>
+              <div class="fg"><label>Tipo de prêmio</label>
+                <select id="lt-rtype" onchange="ltRType()">
+                  <option value="text">Só um aviso (eu resgato manualmente)</option>
+                  <option value="valor">Desconto em R$ (entra sozinho na sacola)</option>
+                  <option value="percent">Desconto em % (entra sozinho na sacola)</option>
+                  <option value="produto">Produto grátis (entra sozinho na sacola)</option>
+                </select>
+              </div>
+              <div class="fg" id="lt-rval-wrap" style="display:none"><label id="lt-rval-lbl">Valor</label>
+                <input type="number" id="lt-rvalue" min="0" step="0.5" oninput="ltPreview()">
+              </div>
+              <div class="fg" id="lt-rcap-wrap" style="display:none"><label>Desconto máximo (R$)</label>
+                <input type="number" id="lt-rcap" min="0" step="0.5" placeholder="0" oninput="ltPreview()">
+                <div class="fg-hint">Deixe 0 para não ter limite.</div>
+              </div>
+              <div class="fg" id="lt-rprod-wrap" style="display:none"><label>Produto grátis</label>
+                <select id="lt-rprod" onchange="ltPreview()"></select>
+              </div>
+              <div class="fg" id="lt-reward-wrap"><label>Nome do prêmio</label>
                 <input id="lt-reward" placeholder="1 sonho grátis" oninput="ltPreview()">
               </div>
               <div class="fg"><label>Valor mínimo por pedido (R$)</label>
@@ -1479,7 +1505,7 @@ async function boot(){
 /* ═══ LOADERS ═══ */
 async function loadSettings(){const{data}=await sb.from('store_settings').select('*').single();if(data)settings=data;}
 async function loadCategories(){const{data}=await sb.from('categories').select('*').order('sort_order');if(data)categories=data;}
-async function loadProducts(){const{data}=await sb.from('products').select('*').order('sort_order');if(data)products=data;}
+async function loadProducts(){const{data}=await sb.from('products').select('*').order('sort_order');if(data){products=data;if(typeof fillLtProducts==='function')fillLtProducts();}}
 async function loadOrders(){const{data}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);if(data)orders=data;}
 async function loadLoyalty(){
   const{data,error}=await sb.from('loyalty_cards').select('*').order('updated_at',{ascending:false}).limit(500);
@@ -1491,7 +1517,7 @@ async function loadBanners(){const{data}=await sb.from('banners').select('*').or
 /* ═══ REALTIME ═══ */
 function subscribeRealtime(){
   sb.channel('admin')
-    .on('postgres_changes',{event:'*',schema:'public',table:'products'},   async()=>{await loadProducts();renderProdTable();renderDashboard();})
+    .on('postgres_changes',{event:'*',schema:'public',table:'products'},   async()=>{if(_reordering)return;await loadProducts();renderProdTable();renderDashboard();})
     .on('postgres_changes',{event:'*',schema:'public',table:'categories'}, async()=>{await loadCategories();renderCatTable();renderProdCtabs();renderDashboard();})
     .on('postgres_changes',{event:'*',schema:'public',table:'orders'},     async(pl)=>{await loadOrders();renderOrders();renderDashboard();updateOrderBadge();if(pl&&pl.eventType==='INSERT')newOrderAlert(pl.new);})
     .on('postgres_changes',{event:'*',schema:'public',table:'banners'},    async()=>{await loadBanners();renderBannersAdmin();})
@@ -1912,7 +1938,15 @@ function ordUp(){
 }
 function ordCancel(){ const d=ordEnd(); if(d&&d.active){ _dragJustEnded=true; setTimeout(()=>{_dragJustEnded=false;},60); } }
 
+function ltRewardsFor(phone){
+  const k=String(phone||'').replace(/\D/g,'').slice(-10); if(!k) return 0;
+  const c=loyaltyCards.find(x=>String(x.phone).replace(/\D/g,'').slice(-10)===k);
+  return c?(c.rewards_available||0):0;
+}
 async function updateOrderStatus(id,status){
+  const prev=orders.find(o=>o.id===id);
+  const prevStatus=prev&&prev.status;
+  const hadReward=prev?ltRewardsFor(prev.customer_phone):0;
   const{error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
   if(error){toast('Erro ao atualizar status.','err');return;}
   orders=orders.map(o=>o.id===id?{...o,status}:o);
@@ -1920,6 +1954,19 @@ async function updateOrderStatus(id,status){
   toast('Status atualizado!','ok');
   const oo=orders.find(o=>o.id===id);
   if(oo && oo.customer_phone && status!=='novo') showNotifySnack(oo);
+  // Pedido cancelado que usou o prêmio de fidelidade: devolve o prêmio ao cliente
+  if(status==='cancelado' && prevStatus!=='cancelado' && prev && prev.customer_phone && /Prêmio fidelidade/.test(prev.notes||'')){
+    const{error:e2}=await sb.rpc('loyalty_give_back',{p_phone:String(prev.customer_phone).replace(/\D/g,'')});
+    toast(e2?'Não consegui devolver o prêmio: '+e2.message:'Prêmio de fidelidade devolvido ao cliente.',e2?'err':'ok');
+    loadLoyalty().then(renderLoyalty);
+  }
+  // Pedido entregue pode completar o cartão: avisa para mandar o parabéns
+  if(status==='entregue' && prevStatus!=='entregue' && settings.loyalty_enabled && prev && prev.customer_phone){
+    setTimeout(async()=>{
+      await loadLoyalty(); renderLoyalty();
+      if(ltRewardsFor(prev.customer_phone)>hadReward) showNotifySnack(prev,'prize');
+    },1500);
+  }
 }
 
 /* ═══ AVISAR CLIENTE NO WHATSAPP ═══ */
@@ -1930,12 +1977,16 @@ function waMessage(o,status){
   const code=orderCode(o), num=code?'#'+code:'#'+o.id;
   const retirada=String(o.address||'').toUpperCase().includes('RETIRADA');
   const oi=nome?`Olá, ${nome}! `:'Olá! ';
+  if(status==='__prize'){
+    const auto=settings.loyalty_reward_type && settings.loyalty_reward_type!=='text';
+    return `Parabéns${nome?', '+nome:''}! Você completou o cartão fidelidade da ${loja} e ganhou: ${settings.loyalty_reward||'um prêmio'}. `+(auto?'No seu próximo pedido, é só informar este WhatsApp: o prêmio entra sozinho na sacola! ':'É só avisar quando fizer o próximo pedido! ');
+  }
   const m={
     novo:`${oi}Recebemos seu pedido ${num} aqui na ${loja}. Já vamos confirmar! `,
     confirmado:`${oi}Seu pedido ${num} foi confirmado ✅ Total: ${fp(o.total)}. Já já começamos a separar.`,
-    em_preparo:retirada?`${oi}Seu pedido ${num} está sendo separado. Avisamos quando estiver pronto para retirada! `:`${oi}Seu pedido ${num} está sendo preparado Em breve sai para entrega.`,
-    saiu_entrega:retirada?`${oi}Seu pedido ${num} está pronto para retirada no balcão da ${loja} `:`${oi}Seu pedido ${num} saiu para entrega,Chega já já! Fique de olho no telefone.`,
-    entregue:retirada?`${oi}Obrigado por retirar seu pedido ${num}!  Volte sempre à ${loja}.`:`${oi}Seu pedido ${num} foi entregue ✅ Obrigado pela preferência! Volte sempre à ${loja}.`,
+    em_preparo:retirada?`${oi}Seu pedido ${num} está sendo separado. Avisamos quando estiver pronto para retirada! 🛍️`:`${oi}Seu pedido ${num} está sendo preparado  Em breve sai para entrega.`,
+    saiu_entrega:retirada?`${oi}Seu pedido ${num} está pronto para retirada no balcão da ${loja} 🛍️`:`${oi}Seu pedido ${num} saiu para entrega 🛵 Chega já já! Fique de olho no telefone.`,
+    entregue:retirada?`${oi}Obrigado por retirar seu pedido ${num}! Volte sempre à ${loja}.`:`${oi}Seu pedido ${num} foi entregue ✅ Obrigado pela preferência!  Volte sempre à ${loja}.`,
     cancelado:`${oi}Seu pedido ${num} foi cancelado. Se tiver alguma dúvida, é só responder esta mensagem.`
   };
   return m[status]||m.novo;
@@ -1947,11 +1998,12 @@ function notifyCustomer(id,status){
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(waMessage(o,status||o.status)),'_blank');
 }
 let _snackT=null;
-function showNotifySnack(o){
-  document.getElementById('snack-t').textContent='Pedido #'+o.id+' → '+statusLabel(o.status);
-  document.getElementById('snack-b').onclick=()=>{ notifyCustomer(o.id,o.status); hideSnack(); };
+function showNotifySnack(o,kind){
+  const prize=kind==='prize';
+  document.getElementById('snack-t').textContent=prize?' '+(String(o.customer_name||'').split(' ')[0]||'Cliente')+' completou o cartão fidelidade!':'Pedido #'+o.id+' → '+statusLabel(o.status);
+  document.getElementById('snack-b').onclick=()=>{ notifyCustomer(o.id,prize?'__prize':o.status); hideSnack(); };
   document.getElementById('snack').classList.add('show');
-  clearTimeout(_snackT); _snackT=setTimeout(hideSnack,12000);
+  clearTimeout(_snackT); _snackT=setTimeout(hideSnack,prize?25000:12000);
 }
 function hideSnack(){ document.getElementById('snack').classList.remove('show'); }
 
@@ -2066,7 +2118,8 @@ function renderProdTable(){
     const thumb=p.image_url
       ?`<div class="prod-ico" style="cursor:pointer;position:relative" onclick="event.stopPropagation();openProdLbox(${p.id})"><img src="${p.image_url}">${hasMore?`<span style="position:absolute;bottom:0;right:0;background:rgba(0,0,0,.7);color:#fff;font-size:.55rem;font-weight:700;padding:1px 4px;border-radius:3px">+${allImgs.length-1}</span>`:''}</div>`
       :`<div class="prod-ico"><i class="fa-solid fa-bread-slice"></i></div>`;
-    return `<tr class="${prodSel.has(p.id)?'sel':''}">
+    return `<tr data-pid="${p.id}" class="${prodSel.has(p.id)?'sel':''}">
+      <td class="dh"><span class="drag-h" title="Segure e arraste para mudar a ordem" onpointerdown="prodDragStart(event,${p.id})"><i class="fa-solid fa-grip-vertical"></i></span></td>
       <td class="ck"><input type="checkbox" ${prodSel.has(p.id)?'checked':''} onchange="toggleProdSel(${p.id},this.checked)"></td>
       <td><div class="prod-thumb">${thumb}<div><div class="prod-n">${p.name}${p.is_active===false?'<span class="tag-off">Inativo</span>':''}</div><div class="prod-id">#${p.id}${hasMore?` · <span style="color:var(--car-l)">${allImgs.length} fotos</span>`:''}</div></div></div></td>
       <td style="font-size:.8rem;color:var(--txt2)">${cat?cat.emoji+' '+cat.name:'—'}</td>
@@ -2188,6 +2241,80 @@ async function bulkQuick(on){
   const fail=await runBulk(rows);
   if(fail) toast(fail+' produto(s) não foram atualizados.','err');
   else{ toast(rows.length+(rows.length===1?' produto ':' produtos ')+(on?'ativado(s).':'desativado(s).'),'ok'); prodSel.clear(); renderProdTable(); }
+}
+/* ═══ ARRASTAR PRODUTO PARA MUDAR A ORDEM (vale também na loja) ═══ */
+let _pd=null, _reordering=false;
+function prodDragStart(e,id){
+  if(e.button!==0) return;
+  _pd={id,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,active:false,ghost:null,over:null,after:false,timer:null};
+  document.addEventListener('pointermove',prodDragMove);
+  document.addEventListener('pointerup',prodDragEnd);
+  document.addEventListener('pointercancel',prodDragEnd);
+}
+function prodDragMove(e){
+  const d=_pd; if(!d) return;
+  d.cx=e.clientX; d.cy=e.clientY;
+  if(!d.active){
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6) return;
+    d.active=true;
+    const p=products.find(x=>x.id===d.id);
+    const g=document.createElement('div'); g.className='prod-ghost'; g.textContent=p?p.name:'';
+    document.body.appendChild(g); d.ghost=g;
+    document.body.classList.add('prod-dragging');
+    document.querySelector('tr[data-pid="'+d.id+'"]')?.classList.add('dragging');
+    // rolagem automática perto das bordas da tela
+    d.timer=setInterval(()=>{
+      const sc=document.querySelector('.c-body'); if(!sc||!_pd) return;
+      const r=sc.getBoundingClientRect(), y=_pd.cy;
+      if(y<r.top+90) sc.scrollTop-=Math.min(26,(r.top+90-y)/3+6);
+      else if(y>r.bottom-90) sc.scrollTop+=Math.min(26,(y-(r.bottom-90))/3+6);
+    },16);
+  }
+  e.preventDefault();
+  d.ghost.style.left=e.clientX+'px'; d.ghost.style.top=e.clientY+'px';
+  document.querySelectorAll('tr.drop-above,tr.drop-below').forEach(x=>x.classList.remove('drop-above','drop-below'));
+  const tr=document.elementFromPoint(e.clientX,e.clientY)?.closest('tr[data-pid]');
+  d.over=null;
+  if(tr && Number(tr.dataset.pid)!==d.id){
+    const r=tr.getBoundingClientRect();
+    d.over=Number(tr.dataset.pid); d.after=e.clientY>r.top+r.height/2;
+    tr.classList.add(d.after?'drop-below':'drop-above');
+  }
+}
+function prodDragEnd(){
+  document.removeEventListener('pointermove',prodDragMove);
+  document.removeEventListener('pointerup',prodDragEnd);
+  document.removeEventListener('pointercancel',prodDragEnd);
+  const d=_pd; _pd=null; if(!d) return;
+  clearInterval(d.timer); d.ghost?.remove();
+  document.body.classList.remove('prod-dragging');
+  document.querySelectorAll('tr.dragging,tr.drop-above,tr.drop-below').forEach(x=>x.classList.remove('dragging','drop-above','drop-below'));
+  if(d.active && d.over!=null) reorderProduct(d.id,d.over,d.after);
+}
+async function reorderProduct(id,overId,after){
+  const arr=[...products];
+  const from=arr.findIndex(p=>p.id===id); if(from<0) return;
+  const [it]=arr.splice(from,1);
+  let to=arr.findIndex(p=>p.id===overId); if(to<0) return;
+  if(after) to++;
+  arr.splice(to,0,it);
+  // renumera 0..n-1 e grava só o que mudou
+  const changed=[];
+  arr.forEach((p,i)=>{ if(p.sort_order!==i){ changed.push({id:p.id,sort:i}); p.sort_order=i; } });
+  products=arr; renderProdTable();
+  if(!changed.length) return;
+  _reordering=true;
+  let fail=0;
+  try{
+    const now=new Date().toISOString();
+    for(let i=0;i<changed.length;i+=10){
+      const res=await Promise.all(changed.slice(i,i+10).map(c=>sb.from('products').update({sort_order:c.sort,updated_at:now}).eq('id',c.id)));
+      res.forEach(r=>{ if(r.error) fail++; });
+    }
+  }catch(_){ fail++; }
+  _reordering=false;
+  if(fail){ toast('Não consegui salvar a nova ordem. Atualizando...','err'); await loadProducts(); renderProdTable(); }
+  else toast('Ordem atualizada!','ok');
 }
 // Duplicar: abre o formulário de "novo produto" já preenchido com os dados do original
 function dupProd(id){
@@ -2557,11 +2684,41 @@ function applyLoyaltyForm(){
   document.getElementById('lt-need').value=settings.loyalty_orders_required||10;
   document.getElementById('lt-reward').value=settings.loyalty_reward||'';
   document.getElementById('lt-min').value=settings.loyalty_min_order||'';
-  ltPreview(); renderLoyalty();
+  document.getElementById('lt-rtype').value=settings.loyalty_reward_type||'text';
+  document.getElementById('lt-rvalue').value=settings.loyalty_reward_value||'';
+  document.getElementById('lt-rcap').value=settings.loyalty_reward_cap||'';
+  fillLtProducts();
+  ltRType(); renderLoyalty();
+}
+function fillLtProducts(){
+  const sel=document.getElementById('lt-rprod'); if(!sel) return;
+  const keep=sel.value||(settings.loyalty_reward_product_id?String(settings.loyalty_reward_product_id):'');
+  const ps=[...products].sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
+  sel.innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)}${p.is_active===false?' (inativo)':''}</option>`).join('');
+  if(keep) sel.value=keep;
+}
+function ltRType(){
+  const t=document.getElementById('lt-rtype').value;
+  document.getElementById('lt-rval-wrap').style.display=(t==='valor'||t==='percent')?'':'none';
+  document.getElementById('lt-rcap-wrap').style.display=t==='percent'?'':'none';
+  document.getElementById('lt-rprod-wrap').style.display=t==='produto'?'':'none';
+  document.getElementById('lt-reward-wrap').style.display=t==='text'?'':'none';
+  document.getElementById('lt-rval-lbl').textContent=t==='percent'?'Porcentagem de desconto (%)':'Valor do desconto (R$)';
+  ltPreview();
+}
+// Nome do prêmio (o que o cliente vê). Nos tipos automáticos é montado a partir da regra.
+function ltRewardLabel(){
+  const t=document.getElementById('lt-rtype').value;
+  const v=parseFloat(document.getElementById('lt-rvalue').value)||0;
+  const cap=parseFloat(document.getElementById('lt-rcap').value)||0;
+  if(t==='valor') return v>0?fp(v)+' de desconto':'';
+  if(t==='percent') return v>0?v+'% de desconto'+(cap>0?' (até '+fp(cap)+')':''):'';
+  if(t==='produto'){ const s=document.getElementById('lt-rprod'); const o=s.options[s.selectedIndex]; return o?o.textContent.replace(' (inativo)','')+' grátis':''; }
+  return document.getElementById('lt-reward').value.trim();
 }
 function ltPreview(){
   const need=parseInt(document.getElementById('lt-need').value,10)||0;
-  const reward=document.getElementById('lt-reward').value.trim();
+  const reward=ltRewardLabel();
   const min=parseFloat(document.getElementById('lt-min').value)||0;
   document.getElementById('lt-preview').innerHTML=need&&reward
     ?`A cada <strong>${need}</strong> pedido${need>1?'s':''} entregue${need>1?'s':''}, o cliente ganha <strong>${esc(reward)}</strong>.${min>0?` Só contam pedidos a partir de <strong>${fp(min)}</strong>.`:''}`
@@ -2569,15 +2726,28 @@ function ltPreview(){
 }
 async function saveLoyalty(){
   const need=parseInt(document.getElementById('lt-need').value,10);
-  const reward=document.getElementById('lt-reward').value.trim();
+  const rtype=document.getElementById('lt-rtype').value;
+  const rvalue=parseFloat(document.getElementById('lt-rvalue').value)||0;
+  const rcap=parseFloat(document.getElementById('lt-rcap').value)||0;
+  const rprod=document.getElementById('lt-rprod').value||null;
+  const reward=ltRewardLabel();
   const min=parseFloat(document.getElementById('lt-min').value)||0;
   if(!(need>=1)){toast('Informe quantos pedidos dão direito ao prêmio.','err');return;}
-  if(ltEnabled&&!reward){toast('Descreva o prêmio antes de ativar.','err');return;}
+  if(ltEnabled&&!reward){toast(rtype==='text'?'Descreva o prêmio antes de ativar.':'Complete a regra do prêmio antes de ativar.','err');return;}
+  if(rtype==='percent'&&(rvalue<=0||rvalue>100)){toast('A porcentagem deve ficar entre 1 e 100.','err');return;}
+  if(rtype==='produto'&&!rprod){toast('Escolha o produto grátis.','err');return;}
   const{error}=await sb.from('store_settings').update({
     loyalty_enabled:ltEnabled,loyalty_orders_required:need,
     loyalty_reward:reward||'1 sonho grátis',loyalty_min_order:min,
+    loyalty_reward_type:rtype,
+    loyalty_reward_value:(rtype==='valor'||rtype==='percent')?rvalue:null,
+    loyalty_reward_cap:rtype==='percent'?rcap:null,
+    loyalty_reward_product_id:rtype==='produto'?rprod:null,
     updated_at:new Date().toISOString()}).eq('id',1);
-  if(error){toast('Erro: '+error.message,'err');return;}
+  if(error){
+    toast(/loyalty_reward_(type|value|cap|product)/.test(error.message)?'Rode o arquivo fidelidade_premio.sql no Supabase antes de salvar.':'Erro: '+error.message,'err');
+    return;
+  }
   toast('Regra do cartão salva!','ok');
   await loadSettings(); applyLoyaltyForm();
 }
@@ -2605,7 +2775,7 @@ function renderLoyalty(){
       <td><div class="lt-prog"><div class="lt-bar"><i style="width:${pct}%"></i></div><span>${c.stamps||0}/${need}</span></div></td>
       <td>${c.rewards_available>0?`<span class="badge" style="background:var(--grn-l);color:var(--grn)">${c.rewards_available} a resgatar</span>`:'<span style="color:var(--txt4)">—</span>'}<div style="font-size:.7rem;color:var(--txt4);margin-top:2px">${c.rewards_redeemed||0} já resgatado${c.rewards_redeemed===1?'':'s'}</div></td>
       <td><div class="lt-actions">
-        ${c.rewards_available>0?`<button class="btn btn-success btn-xs" onclick="ltRedeem('${c.phone}')"><i class="fa-solid fa-gift"></i> Resgatar</button>`:''}
+        ${c.rewards_available>0?`<button class="btn btn-success btn-xs" onclick="ltRedeem('${c.phone}')" title="${settings.loyalty_reward_type&&settings.loyalty_reward_type!=='text'?'O prêmio entra sozinho na sacola do cliente. Use só se já entregou pessoalmente.':'Marcar o prêmio como entregue'}"><i class="fa-solid fa-gift"></i> Resgatar</button>`:''}
         <button class="btn btn-ghost btn-xs" title="Remover um carimbo" onclick="ltAdjust('${c.phone}',-1)"><i class="fa-solid fa-minus"></i></button>
         <button class="btn btn-ghost btn-xs" title="Dar um carimbo" onclick="ltAdjust('${c.phone}',1)"><i class="fa-solid fa-plus"></i></button>
         <button class="btn btn-danger btn-xs" title="Excluir cliente do programa" onclick="ltDelete('${c.phone}')"><i class="fa-solid fa-trash"></i></button>
@@ -2621,8 +2791,12 @@ function ltRedeem(phone){
   const c=loyaltyCards.find(x=>x.phone===phone); if(!c)return;
   document.getElementById('conf-ico').innerHTML='<i class="fa-solid fa-gift" style="color:var(--grn);font-size:2.8rem"></i>';
   document.getElementById('conf-title').textContent='Resgatar prêmio?';
-  document.getElementById('conf-msg').textContent=`${c.customer_name||fmtPhone(c.phone)} recebe: ${settings.loyalty_reward||'o prêmio'}.`;
-  const ok=document.getElementById('conf-ok'); ok.className='btn btn-success'; ok.textContent='Resgatar';
+  const auto=settings.loyalty_reward_type&&settings.loyalty_reward_type!=='text';
+  const who=c.customer_name||fmtPhone(c.phone);
+  document.getElementById('conf-msg').textContent=auto
+    ? `Atenção: o prêmio de ${who} entra sozinho na sacola dele quando ele abrir a loja. Resgate aqui só se você já entregou o prêmio pessoalmente, porque ele deixa de aparecer na loja. Continuar?`
+    : `${who} recebe: ${settings.loyalty_reward||'o prêmio'}.`;
+  const ok=document.getElementById('conf-ok'); ok.className='btn btn-success'; ok.textContent=auto?'Já entreguei, resgatar':'Resgatar';
   ok.onclick=async()=>{
     closeOv('confirm');
     const{error}=await sb.rpc('loyalty_redeem',{p_phone:phone});
