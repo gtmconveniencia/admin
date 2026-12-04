@@ -816,6 +816,21 @@ body.prod-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
           <div class="sc"><h4><i class="fa-solid fa-store"></i> Informações da Loja</h4>
             <div class="inner">
               <div class="fg"><label>Nome da Loja</label><input id="st-name" placeholder="Panificadora"></div>
+              <div class="fg"><label>Logo da loja (cabeçalho do site)</label>
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+                  <div id="logo-prev" style="width:64px;height:64px;border-radius:12px;background:var(--s2);border:1.5px solid var(--brd);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">
+                    <img id="logo-prev-img" src="" alt="Logo" style="width:100%;height:100%;object-fit:contain;display:none">
+                    <span id="logo-prev-ph" style="font-size:.7rem;color:var(--txt4);text-align:center;padding:4px">Sem logo</span>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <label class="btn btn-ghost btn-sm" style="cursor:pointer"><i class="fa-solid fa-upload"></i> Enviar logo<input type="file" id="logo-file" accept="image/jpeg,image/png,image/webp,image/svg+xml" style="display:none" onchange="uploadLogoImg(this.files[0])"></label>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="clearLogoImg()"><i class="fa-solid fa-trash"></i> Remover</button>
+                  </div>
+                </div>
+                <input type="hidden" id="st-logo-img">
+                <input id="logo-url" placeholder="ou cole o link da logo: https://..." oninput="setLogoUrl(this.value)">
+                <div class="fg-hint">Aparece no topo da loja, ao lado do nome. PNG/WebP com fundo transparente fica melhor. Sem logo, usa a imagem padrão do site.</div>
+              </div>
               <div class="fg"><label>Telefone / WhatsApp</label><input id="st-phone" placeholder="5591981120535"></div>
               <div class="fg"><label>Endereço (exibido na loja)</label><input id="st-addr" placeholder="Alameda Principal, 84..."></div>
               <div class="fg"><label>Link Google Maps / avaliação</label><input id="st-maps" placeholder="https://maps.google.com/...">
@@ -2825,6 +2840,9 @@ function ltDelete(phone){
 function applySettingsForm(){
   if(!settings)return;
   document.getElementById('st-name').value=settings.store_name||'';
+  document.getElementById('st-logo-img').value=settings.logo_url||'';
+  document.getElementById('logo-url').value=settings.logo_url||'';
+  logoPreview();
   document.getElementById('st-phone').value=settings.phone||'';
   document.getElementById('st-addr').value=settings.address||'';
   document.getElementById('st-maps').value=settings.maps_url||'';
@@ -2896,6 +2914,55 @@ function resizeImg(file,maxW,q){
     img.src=u;
   });
 }
+
+// ── Logo da loja (cabeçalho) ──
+function logoPreview(){
+  const url=document.getElementById('st-logo-img').value.trim();
+  const img=document.getElementById('logo-prev-img');
+  const ph=document.getElementById('logo-prev-ph');
+  if(/^https?:\/\//i.test(url)){
+    img.src=url; img.style.display='block'; ph.style.display='none';
+  } else {
+    img.removeAttribute('src'); img.style.display='none'; ph.style.display='';
+  }
+}
+function setLogoUrl(v){
+  v=String(v||'').trim();
+  document.getElementById('st-logo-img').value = /^https:\/\//i.test(v) ? v : '';
+  logoPreview();
+}
+function clearLogoImg(){
+  document.getElementById('st-logo-img').value='';
+  document.getElementById('logo-url').value='';
+  document.getElementById('logo-file').value='';
+  logoPreview();
+  toast('Logo removida. Clique em Salvar para aplicar.','info');
+}
+async function uploadLogoImg(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){toast('Escolha uma imagem (JPG, PNG, WebP ou SVG).','err');return;}
+  toast('Enviando logo…','info');
+  let blob=file, ext=(file.name.split('.').pop()||'png').toLowerCase();
+  // SVG e PNG com transparência: não força WebP
+  if(!/svg|png/i.test(file.type) && !/\.svg$/i.test(file.name)){
+    try{ const w=await toWebp(file,512,0.9); blob=w.blob; ext=w.ext; }
+    catch(e){ if(file.size>1.5*1024*1024){toast('Logo acima de 1,5MB.','err');return;} }
+  } else if(file.size>1.5*1024*1024){toast('Logo acima de 1,5MB.','err');return;}
+  const path=`logo_${Date.now()}.${ext}`;
+  const{error}=await sb.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:blob.type||file.type||'image/png'});
+  if(error){
+    if(error.message&&(error.message.includes('400')||error.message.includes('Bucket'))) toast('Crie o bucket "'+STORAGE_BUCKET+'" no Supabase.','err');
+    else toast('Erro: '+error.message,'err');
+    return;
+  }
+  const{data:{publicUrl}}=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  document.getElementById('st-logo-img').value=publicUrl;
+  document.getElementById('logo-url').value=publicUrl;
+  document.getElementById('logo-file').value='';
+  logoPreview();
+  toast('Logo enviada! Clique em Salvar para aplicar na loja.','ok');
+}
+
 async function uploadHeroImg(file){
   if(!file) return;
   if(!/^image\//.test(file.type)){toast('Escolha uma imagem (JPG, PNG ou WebP).','err');return;}
@@ -2951,6 +3018,8 @@ function normInstagram(v){
 async function saveSettings(){
   const heroImg=document.getElementById('st-hero-img').value.trim();
   if(heroImg && !/^https:\/\//i.test(heroImg)){toast('O link da foto de fundo precisa começar com https://','err');return;}
+  const logoImg=document.getElementById('st-logo-img').value.trim();
+  if(logoImg && !/^https:\/\//i.test(logoImg)){toast('O link da logo precisa começar com https://','err');return;}
   const ig=normInstagram(document.getElementById('st-instagram').value);
   if(ig===null){toast('Instagram inválido. Use o link do perfil ou @usuario.','err');return;}
   const days=[]; document.querySelectorAll('.dchk.on').forEach(el=>days.push(parseInt(el.dataset.d)));
@@ -2965,6 +3034,7 @@ async function saveSettings(){
     address:document.getElementById('st-addr').value.trim(),
     maps_url:document.getElementById('st-maps').value.trim(),
     instagram_url:ig,
+    logo_url:logoImg,
     hero_image:heroImg,
     hero_overlay:parseInt(document.getElementById('st-hero-ov').value,10)||65,
     route_address:document.getElementById('st-route').value.trim().replace(/\s+/g,' '),
@@ -2984,7 +3054,7 @@ async function saveSettings(){
     pix_key_type:document.getElementById('st-pix-type').value,pix_key:document.getElementById('st-pix-key').value.trim(),pix_receiver:document.getElementById('st-pix-name').value.trim(),
     updated_at:new Date().toISOString()};
   let{error}=await sb.from('store_settings').upsert({id:1,...payload});
-  const optCols=['instagram_url','route_address','hero_image','hero_overlay'];
+  const optCols=['instagram_url','route_address','hero_image','hero_overlay','logo_url'];
   const faltam=error?optCols.filter(c=>new RegExp(c).test(error.message||'')):[];
   if(faltam.length){
     // coluna ainda não existe no Supabase: salva o resto normalmente e avisa
